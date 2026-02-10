@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Zoomer | Open WebRTC Meetings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="ambient-glow"></div>
+    <div class="app-shell">
+      <header class="hero">
+        <p class="eyebrow">Open Infrastructure</p>
+        <h1>Zoomer</h1>
+        <p class="subtitle">A browser-first, open WebRTC conferencing server with a public protocol.</p>
+      </header>
+
+      <main>
+        <section id="lobbyPanel" class="panel lobby-panel">
+          <div class="card">
+            <h2>Start a new meeting</h2>
+            <p>Create a room and receive a shareable link instantly.</p>
+            <label for="displayNameInput">Display name</label>
+            <input id="displayNameInput" type="text" maxlength="48" placeholder="Alex Rivera" />
+            <button id="createMeetingBtn" class="cta">Create meeting</button>
+          </div>
+
+          <div class="card">
+            <h2>Join a meeting</h2>
+            <p>Paste a meeting code from an existing room.</p>
+            <label for="meetingCodeInput">Meeting code</label>
+            <input id="meetingCodeInput" type="text" maxlength="12" placeholder="AB12CD34" />
+            <button id="joinMeetingBtn" class="ghost">Join meeting</button>
+          </div>
+        </section>
+
+        <section id="meetingPanel" class="panel meeting-panel hidden" aria-live="polite">
+          <div class="meeting-meta">
+            <div>
+              <span class="meta-label">Meeting</span>
+              <strong id="activeMeetingCode">-</strong>
+            </div>
+            <div>
+              <span class="meta-label">Invite</span>
+              <a id="shareLink" href="#" target="_blank" rel="noreferrer">-</a>
+            </div>
+            <div class="meeting-actions">
+              <button id="copyLinkBtn" class="small">Copy link</button>
+              <span id="connectionState" class="status-pill">disconnected</span>
+            </div>
+          </div>
+
+          <div class="video-stage">
+            <article class="video-tile local-tile">
+              <div class="tile-head">
+                <span>You</span>
+              </div>
+              <video id="localVideo" autoplay muted playsinline></video>
+            </article>
+            <section id="remoteGrid" class="remote-grid"></section>
+          </div>
+
+          <div class="toolbar">
+            <button id="muteToggleBtn" class="ghost">Mute mic</button>
+            <button id="cameraToggleBtn" class="ghost">Turn camera off</button>
+            <button id="leaveBtn" class="danger">Leave meeting</button>
+          </div>
+
+          <aside class="participants">
+            <h3>Participants</h3>
+            <ul id="participantsList"></ul>
+          </aside>
+        </section>
+      </main>
+
+      <p id="notice" class="notice" role="status"></p>
+    </div>
+
+    <template id="remoteVideoTemplate">
+      <article class="video-tile remote-tile">
+        <div class="tile-head">
+          <span class="display-name"></span>
+        </div>
+        <video autoplay playsinline></video>
+      </article>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

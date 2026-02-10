@@ -1,0 +1,142 @@
+openapi: 3.0.3
+info:
+  title: Zoomer API
+  version: 1.0.0
+  description: REST surface for meeting creation and discovery.
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      operationId: getHealth
+      responses:
+        '200':
+          description: API is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/v1/meetings:
+    post:
+      summary: Create a meeting
+      operationId: createMeeting
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Optional host display name
+      responses:
+        '201':
+          description: Meeting created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateMeetingResponse'
+        '400':
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/v1/meetings/{meetingId}:
+    get:
+      summary: Get meeting status and active peers
+      operationId: getMeetingStatus
+      parameters:
+        - name: meetingId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Meeting exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeetingStatusResponse'
+        '404':
+          description: Meeting not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    CreateMeetingResponse:
+      type: object
+      required:
+        - meetingId
+        - joinUrl
+        - createdAt
+      properties:
+        meetingId:
+          type: string
+          example: AB12CD34
+        joinUrl:
+          type: string
+          format: uri
+          example: http://localhost:8080/?meeting=AB12CD34
+        createdAt:
+          type: string
+          format: date-time
+
+    MeetingStatusResponse:
+      type: object
+      required:
+        - meetingId
+        - exists
+        - activePeers
+      properties:
+        meetingId:
+          type: string
+        exists:
+          type: boolean
+          example: true
+        activePeers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Peer'
+
+    Peer:
+      type: object
+      required:
+        - peerId
+      properties:
+        peerId:
+          type: string
+        name:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
